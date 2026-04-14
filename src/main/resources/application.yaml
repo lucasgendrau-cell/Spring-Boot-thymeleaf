@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/tech_store
     username: root
-    password: Pasword@12
+    password: Placeholder
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
