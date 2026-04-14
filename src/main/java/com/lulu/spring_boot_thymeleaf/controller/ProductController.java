@@ -18,32 +18,40 @@ public class ProductController {
     private final ProductRepository repository;
 
     @GetMapping("/")
-    // here, to work with thymeleaf of template engine, the return value should only be String and need the Interface of Model
-    public String index(Model model) {
+    public String index(Model model){
         model.addAttribute("products", repository.findAll());
-        //return the name of the template in resource package
         return "index";
     }
-    //Show the creation form
+
     @GetMapping("/product/new")
-    public String newProduct(Model model) {
+    public String newProduct(Model model){
         model.addAttribute("product", new Product());
         model.addAttribute("types", ProductType.values());
         return "newProduct";
     }
-    // Add new products
-    @GetMapping("/product/edit/{id}")
-    public String showEditForm(@PathVariable long id, Model model) {
-        Product product = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid product Id:" + id));
 
+    @PostMapping("/product")
+    public String saveProduct(@Valid @ModelAttribute("product") Product product, BindingResult bindingResult, Model model){
+        if(bindingResult.hasErrors()){
+            model.addAttribute("types", ProductType.values());
+            return "newProduct";
+        }
+
+        repository.save(product);
+        return "redirect:/";
+
+    }
+
+    @GetMapping("/product/edit/{id}")
+    public String editProduct(@PathVariable Long id, Model model) {
+        Product product = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Product not found: " + id));
         model.addAttribute("product", product);
         model.addAttribute("types", ProductType.values());
-        return "editProduct";
+        return "newProduct";
     }
 
     @GetMapping("/product/delete/{id}")
-    public String deleteProduct(@PathVariable long id, RedirectAttributes redirectAttributes) {
+    public String deleteProduct(@PathVariable Long id){
         repository.deleteById(id);
         return "redirect:/";
     }
